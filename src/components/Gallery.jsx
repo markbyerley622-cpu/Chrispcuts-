@@ -26,43 +26,110 @@ const galleryImages = [
 export default function Gallery() {
   const trackRef = useRef(null);
 
-  // Continuous auto-scroll: pause on hover / touch
+  // Continuous auto-scroll with robust touch/drag support
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
-    let speed = 0.8; // px per frame
+    const speed = 0.8; // px per frame
     let paused = false;
     let rafId;
+    let resumeTimer = null;
+
+    // Seamless loop check
+    const loopScroll = () => {
+      const halfScroll = track.scrollWidth / 2;
+      if (halfScroll > 0 && track.scrollLeft >= halfScroll) {
+        track.scrollLeft -= halfScroll;
+      }
+      if (track.scrollLeft <= 0) {
+        track.scrollLeft += halfScroll;
+      }
+    };
 
     const step = () => {
       if (!paused) {
         track.scrollLeft += speed;
-        // Loop: when we've scrolled past the first set, jump back seamlessly
-        const halfScroll = track.scrollWidth / 2;
-        if (track.scrollLeft >= halfScroll) {
-          track.scrollLeft -= halfScroll;
-        }
+        loopScroll();
       }
       rafId = requestAnimationFrame(step);
     };
 
-    const pause = () => { paused = true; };
-    const resume = () => { paused = false; };
+    const pause = () => {
+      paused = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+    };
 
-    track.addEventListener('mouseenter', pause);
-    track.addEventListener('mouseleave', resume);
-    track.addEventListener('touchstart', pause, { passive: true });
-    track.addEventListener('touchend', resume);
+    const delayedResume = () => {
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        paused = false;
+      }, 3000); // resume auto-scroll 3s after user stops interacting
+    };
+
+    // --- Mouse drag support (desktop) ---
+    let isDragging = false;
+    let startX = 0;
+    let scrollStart = 0;
+
+    const onMouseDown = (e) => {
+      isDragging = true;
+      startX = e.pageX;
+      scrollStart = track.scrollLeft;
+      pause();
+    };
+
+    const onMouseMove = (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const dx = e.pageX - startX;
+      track.scrollLeft = scrollStart - dx;
+      loopScroll();
+    };
+
+    const onMouseUp = () => {
+      if (isDragging) {
+        isDragging = false;
+        delayedResume();
+      }
+    };
+
+    // --- Hover (desktop) ---
+    const onMouseEnter = () => { if (!isDragging) pause(); };
+    const onMouseLeave = () => {
+      if (isDragging) {
+        isDragging = false;
+      }
+      paused = false;
+    };
+
+    // --- Touch support (mobile) ---
+    const onTouchStart = () => { pause(); };
+    const onTouchEnd = () => { delayedResume(); };
+
+    // Bind events
+    track.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    track.addEventListener('mouseenter', onMouseEnter);
+    track.addEventListener('mouseleave', onMouseLeave);
+    track.addEventListener('touchstart', onTouchStart, { passive: true });
+    track.addEventListener('touchend', onTouchEnd);
+    track.addEventListener('touchcancel', onTouchEnd);
 
     rafId = requestAnimationFrame(step);
 
     return () => {
       cancelAnimationFrame(rafId);
-      track.removeEventListener('mouseenter', pause);
-      track.removeEventListener('mouseleave', resume);
-      track.removeEventListener('touchstart', pause);
-      track.removeEventListener('touchend', resume);
+      if (resumeTimer) clearTimeout(resumeTimer);
+      track.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      track.removeEventListener('mouseenter', onMouseEnter);
+      track.removeEventListener('mouseleave', onMouseLeave);
+      track.removeEventListener('touchstart', onTouchStart);
+      track.removeEventListener('touchend', onTouchEnd);
+      track.removeEventListener('touchcancel', onTouchEnd);
     };
   }, []);
 

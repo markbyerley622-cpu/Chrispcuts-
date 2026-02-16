@@ -7,10 +7,17 @@
   display: flex;
   gap: 20px;
   padding: 0 0 8px;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x;
+  -ms-overflow-style: none;
+}
+
+.gallery__track:active {
+  cursor: grabbing;
 }
 
 .gallery__track::-webkit-scrollbar {
