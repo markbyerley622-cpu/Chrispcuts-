@@ -1,0 +1,105 @@
+.contact {
+  position: relative;
+  overflow: hidden;
+}
+
+.contact__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.contact__bg-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #0A341E 0%, #0d3f26 40%, #0f4a2b 100%);
+}
+
+.contact__bg-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0);
+  background-size: 40px 40px;
+}
+
+.contact__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.contact__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.contact__card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  transition: all var(--transition);
+  text-decoration: none;
+  color: inherit;
+}
+
+a.contact__card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-4px);
+  border-color: rgba(8, 162, 101, 0.3);
+}
+
+.contact__card-icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 162, 101, 0.15);
+  border-radius: var(--radius-md);
+  color: var(--accent-light);
+}
+
+.contact__card-content h3 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-light);
+  margin-bottom: 6px;
+}
+
+.contact__card-content p {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.contact__card-hint {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.contact__cta {
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .contact__cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .contact__card {
+    padding: 24px 20px;
+  }
+}
