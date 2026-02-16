@@ -39,8 +39,6 @@ export default function Hero({ onContactClick }) {
 
       <div className="container hero__content">
         <div className="hero__text">
-          <img src="/logo.png" alt="Chrisp Cuts AU" className="hero__logo" />
-
           {/* Location badge */}
           <div className="hero__location">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
